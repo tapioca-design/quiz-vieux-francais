@@ -1,0 +1,106 @@
+<header class="masthead">
+  <div class="masthead-inner">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">V</span>
+      <div>
+        <p class="brand-name">Vieux <em>françois</em></p>
+        <p class="brand-description">Le jeu des mots oubliés</p>
+      </div>
+    </div>
+    <button class="rules-button" type="button" (click)="rules.showModal()">
+      <span class="rules-icon" aria-hidden="true">?</span> Règles
+    </button>
+  </div>
+</header>
+
+<main class="game">
+  <section class="round-status" aria-label="Progression">
+    <div class="status-line">
+      <p class="round-label">
+        @if (currentRound()) {
+          Manche <strong>{{ index() + 1 }}</strong><span class="status-slash"> / {{ rounds().length }}</span>
+        } @else {
+          {{ rounds().length }} manches jouées
+        }
+      </p>
+      <p class="score" aria-live="polite" aria-atomic="true">
+        <strong>{{ percentage() }} %</strong> de réussite
+      </p>
+    </div>
+    <progress class="progress-track" [value]="answers().length" [max]="rounds().length" aria-label="Manches jouées"></progress>
+  </section>
+
+  @if (currentRound(); as round) {
+    <section class="word-card" aria-labelledby="round-heading">
+      <h1 class="round-word" id="round-heading" tabindex="-1" aria-describedby="word-grammar">{{ round.word.term }}</h1>
+      <p class="word-grammar" id="word-grammar">{{ round.word.grammar }}</p>
+    </section>
+
+    <section class="answers" [attr.aria-labelledby]="selected() === null ? 'question' : 'answer-feedback'">
+      @if (selected() === null) {
+        <h2 class="question" id="question">Quel est le sens de ce mot&nbsp;?</h2>
+      }
+      <div class="choices">
+        @for (choice of round.choices; track choice; let position = $index) {
+          <button type="button" class="choice" (click)="answer(choice)"
+                  [disabled]="selected() !== null"
+                  [class.is-correct]="selected() !== null && choice === round.word.meaning"
+                  [class.is-wrong]="choice === selected() && choice !== round.word.meaning">
+            <span class="choice-letter" aria-hidden="true">{{ position === 0 ? 'A' : 'B' }}</span>
+            <span>{{ choice }}</span>
+            <span class="choice-icon" aria-hidden="true">
+              @if (selected() !== null && choice === round.word.meaning) { ✓ }
+              @else if (choice === selected()) { × }
+              @else if (selected() === null) { <i class="arrow"></i> }
+            </span>
+          </button>
+        }
+      </div>
+
+      @if (selected() !== null) {
+        <div class="feedback" [class.feedback-correct]="selected() === round.word.meaning">
+          <div>
+            <h2 class="answer-feedback" id="answer-feedback" tabindex="-1"
+                [attr.aria-label]="selected() === round.word.meaning ? null : 'Réponse incorrecte. La bonne réponse est ' + round.word.meaning.toLowerCase() + '.'">
+              @if (selected() === round.word.meaning) { Bonne réponse ! }
+              @else { Réponse incorrecte }
+            </h2>
+            <p>{{ round.word.definition }}</p>
+          </div>
+          <canvas class="answer-illustration" width="480" height="320" role="img" [attr.aria-label]="round.word.meaning"></canvas>
+          <div class="feedback-links">
+            <p class="word-period">
+              <a [href]="round.history.firstSource" target="_blank" rel="noopener noreferrer"
+                 [attr.aria-label]="'Première attestation : ' + round.history.firstUse">{{ round.history.firstUse }}</a>
+              <span aria-hidden="true"> → </span>
+              <a [href]="round.history.laterSource" target="_blank" rel="noopener noreferrer"
+                 [attr.aria-label]="'Usage ultérieur : ' + round.history.laterUse">{{ round.history.laterUse }}</a>
+            </p>
+            <a [href]="round.word.source" target="_blank" rel="noopener noreferrer">Définition <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <button class="primary-button" type="button" (click)="next()">
+          {{ index() + 1 === rounds().length ? 'Voir mon score' : 'Mot suivant' }} <i class="arrow" aria-hidden="true"></i>
+        </button>
+      }
+    </section>
+  } @else {
+    <section class="word-card result" aria-labelledby="round-heading">
+      <span class="result-ornament" aria-hidden="true">✦</span>
+      <h1 class="round-word" id="round-heading" tabindex="-1">Partie terminée</h1>
+      <p class="result-score">{{ score() }} <span>/</span> {{ rounds().length }}</p>
+      <p class="result-description">{{ score() > 1 ? 'Bonnes réponses' : 'Bonne réponse' }}</p>
+      <button class="primary-button" type="button" (click)="restart()">Rejouer <span aria-hidden="true">↻</span></button>
+    </section>
+  }
+</main>
+
+<dialog class="rules-dialog" aria-labelledby="rules-heading" #rules>
+  <form method="dialog">
+    <h2 id="rules-heading">Règles du jeu</h2>
+    <p>Choisissez le sens du mot parmi les deux réponses proposées. L’illustration apparaît après votre choix.</p>
+    <p>Le taux de réussite se calcule sur les manches auxquelles vous avez répondu.</p>
+    <p>Les dates donnent les premiers témoignages écrits et les repères sur la suite de l’usage. « Vers » indique une année approximative. Touchez un repère pour consulter sa source.</p>
+    <button class="primary-button" type="submit" autofocus>À moi de jouer <i class="arrow" aria-hidden="true"></i></button>
+  </form>
+</dialog>

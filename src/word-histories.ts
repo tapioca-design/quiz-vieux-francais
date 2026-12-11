@@ -1,0 +1,311 @@
+import type { words } from './words';
+
+interface WordHistory {
+  firstUse: string;
+  firstSource: string;
+  laterUse: string;
+  laterSource: string;
+}
+
+export const wordHistories = {
+  Falot: {
+    firstUse: '1371',
+    firstSource: 'https://www.cnrtl.fr/etymologie/falot',
+    laterUse: 'attesté en 1863',
+    laterSource: 'https://www.cnrtl.fr/definition/falot',
+  },
+  Goupil: {
+    firstUse: 'vers 1100',
+    firstSource: 'https://www.dictionnaire-academie.fr/article/A9G1085',
+    laterUse: 'supplanté vers 1700',
+    laterSource: 'https://www.persee.fr/doc/civme_1281-704x_2006_mel_16_1_1172',
+  },
+  Hanap: {
+    firstUse: 'vers 1121',
+    firstSource: 'https://www.cnrtl.fr/etymologie/hanap',
+    laterUse: 'déjà vieilli en 1694',
+    laterSource: 'https://www.dictionnaire-academie.fr/article/A1H0027',
+  },
+  Escarcelle: {
+    firstUse: '1296',
+    firstSource: 'https://www.cnrtl.fr/etymologie/escarcelle',
+    laterUse: 'bourse portée jusque vers 1600',
+    laterSource: 'https://www.cnrtl.fr/definition/escarcelle',
+  },
+  Affiquet: {
+    firstUse: 'vers 1150',
+    firstSource: 'https://www.cnrtl.fr/etymologie/affiquet',
+    laterUse: 'encore attesté en 1933',
+    laterSource: 'https://www.cnrtl.fr/definition/affiquet',
+  },
+  Huis: {
+    firstUse: 'vers 1050',
+    firstSource: 'https://www.cnrtl.fr/etymologie/huis',
+    laterUse: 'déjà vieilli en 1740',
+    laterSource: 'https://www.dictionnaire-academie.fr/article/A3H0350',
+  },
+  Courtil: {
+    firstUse: 'vers 1170',
+    firstSource: 'https://www.cnrtl.fr/etymologie/courtil',
+    laterUse: 'déjà vieilli en 1771',
+    laterSource: 'https://www.cnrtl.fr/etymologie/courtil',
+  },
+  Chas: {
+    firstUse: 'vers 1210',
+    firstSource: 'https://www.cnrtl.fr/definition/chas',
+    laterUse: 'encore employé (couture)',
+    laterSource: 'https://vitrinelinguistique.oqlf.gouv.qc.ca/fiche-gdt/fiche/8483497/chas',
+  },
+  Éteuf: {
+    firstUse: '1202',
+    firstSource: 'https://www.cnrtl.fr/etymologie/%C3%A9teuf',
+    laterUse: 'déjà rare en 1835',
+    laterSource: 'https://www.dictionnaire-academie.fr/article/A6E1654',
+  },
+  Aiguet: {
+    firstUse: '1349',
+    firstSource: 'https://www.cnrtl.fr/definition/dmf/aiguet?idf=complXpcYXbeh%3Fstr%3D0',
+    laterUse: 'fin d’usage inconnue',
+    laterSource: 'https://www.cnrtl.fr/definition/dmf/aiguet?idf=complXpcYXbeh%3Fstr%3D0',
+  },
+  Aiguière: {
+    firstUse: '1352',
+    firstSource: 'https://www.cnrtl.fr/etymologie/aigui%C3%A8re',
+    laterUse: 'usage patrimonial actuel',
+    laterSource: 'https://collections.louvre.fr/ark%3A/53355/cl010097816',
+  },
+  Alêne: {
+    firstUse: 'vers 1180',
+    firstSource: 'https://usito.usherbrooke.ca/d%C3%A9finitions/al%C3%AAne',
+    laterUse: 'encore employé (cordonnerie)',
+    laterSource: 'https://www.dictionnaire-academie.fr/article/A9A1126',
+  },
+  Amphigouri: {
+    firstUse: '1738',
+    firstSource: 'https://www.cnrtl.fr/etymologie/amphigouri',
+    laterUse: 'encore employé',
+    laterSource: 'https://www.cnrtl.fr/definition/amphigouri',
+  },
+  Appeau: {
+    firstUse: '1280',
+    firstSource: 'https://www.cnrtl.fr/etymologie/appeau',
+    laterUse: 'encore employé (chasse)',
+    laterSource: 'https://www.cnrtl.fr/definition/appeau',
+  },
+  Aumusse: {
+    firstUse: 'après 1190',
+    firstSource: 'https://www.cnrtl.fr/definition/aumusse',
+    laterUse: 'coiffure attestée en 1841',
+    laterSource: 'https://www.cnrtl.fr/definition/aumusse',
+  },
+  Bassinoire: {
+    firstUse: '1454',
+    firstSource: 'https://www.cnrtl.fr/etymologie/bassinoire',
+    laterUse: 'encore courante vers 1850',
+    laterSource: 'https://www.mountainmuseums.org/fr/items/bassinoire/',
+  },
+  Binocle: {
+    firstUse: '1827',
+    firstSource: 'https://www.cnrtl.fr/definition/binocle',
+    laterUse: 'encore en usage vers 1930',
+    laterSource: 'https://numerabilis.u-paris.fr/ressources/pdf/sfhm/hsm/HSMx1992x026x002/HSMx1992x026x002x0141.pdf#page=3',
+  },
+  Broigne: {
+    firstUse: 'vers 1050',
+    firstSource: 'https://www.cnrtl.fr/etymologie/broigne',
+    laterUse: 'déjà historique en 1611',
+    laterSource: 'https://www.cnrtl.fr/etymologie/broigne',
+  },
+  Cabestan: {
+    firstUse: '1382',
+    firstSource: 'https://www.cnrtl.fr/etymologie/cabestan',
+    laterUse: 'encore employé (marine)',
+    laterSource: 'https://www.cnrtl.fr/definition/cabestan',
+  },
+  Camail: {
+    firstUse: 'vers 1200',
+    firstSource: 'https://www.cnrtl.fr/etymologie/camail',
+    laterUse: 'recul vers 1500 (armure)',
+    laterSource: 'https://litterature.my-french.com/dictionnaire-raisonne-du-mobilier-francais-de-l-epoque-carlovingienne-a-la-renaissance/23',
+  },
+  Chambranle: {
+    firstUse: '1313',
+    firstSource: 'https://www.cnrtl.fr/definition/chambranle',
+    laterUse: 'encore employé (architecture)',
+    laterSource: 'https://www.larousse.fr/dictionnaires/francais/chambranle/14528',
+  },
+  Chantepleure: {
+    firstUse: 'attesté en 1771',
+    firstSource: 'https://fr.wikisource.org/wiki/Dictionnaire_de_Tr%C3%A9voux/6e_%C3%A9dition,_1771/Tome_2/431-440',
+    laterUse: 'encore employé (jardinage)',
+    laterSource: 'https://www.dictionnaire-academie.fr/article/A9C1606',
+  },
+  Chirothèque: {
+    firstUse: '1757 (var.)',
+    firstSource: 'https://fr.wikisource.org/wiki/L%E2%80%99Encyclop%C3%A9die/1re_%C3%A9dition/GANT',
+    laterUse: 'recul après 1965',
+    laterSource: 'https://dioceseparis.fr/gants-et-bas-liturgiques-venant-du.html',
+  },
+  Claie: {
+    firstUse: 'vers 1100',
+    firstSource: 'https://www.cnrtl.fr/etymologie/claie',
+    laterUse: 'encore employé (vannerie)',
+    laterSource: 'https://www.cnrtl.fr/definition/claie',
+  },
+  Coche: {
+    firstUse: '1545',
+    firstSource: 'https://usito.usherbrooke.ca/d%C3%A9finitions/coche_3',
+    laterUse: 'recul après 1760',
+    laterSource: 'https://www.artisanat.ch/reportages/579-histoire-des-voies-de-communication-et-moyens-de-transport-2eme-partie.html',
+  },
+  Coquemar: {
+    firstUse: 'vers 1250',
+    firstSource: 'https://www.dictionnaire-academie.fr/article/A9C4197',
+    laterUse: 'recul vers 1750',
+    laterSource: 'https://www.persee.fr/doc/pharm_0035-2349_1980_num_68_245_2573',
+  },
+  Corbillon: {
+    firstUse: 'vers 1220',
+    firstSource: 'https://www.cnrtl.fr/etymologie/corbillon',
+    laterUse: 'encore attesté en 1907',
+    laterSource: 'https://www.cnrtl.fr/definition/corbillon',
+  },
+  Dressoir: {
+    firstUse: '1285',
+    firstSource: 'https://usito.usherbrooke.ca/d%C3%A9finitions/dressoir',
+    laterUse: 'encore employé (mobilier)',
+    laterSource: 'https://www.dictionnaire-academie.fr/article/A9D3254',
+  },
+  Douve: {
+    firstUse: '1160',
+    firstSource: 'https://usito.usherbrooke.ca/d%C3%A9finitions/douve_2',
+    laterUse: 'encore employé',
+    laterSource: 'https://www.dictionnaire-academie.fr/article/A9D3168',
+  },
+  Drège: {
+    firstUse: '1584',
+    firstSource: 'https://www.cnrtl.fr/definition/dreige',
+    laterUse: 'encore attesté en 1967',
+    laterSource: 'https://www.cnrtl.fr/definition/dreige',
+  },
+  Écheveau: {
+    firstUse: 'vers 1165',
+    firstSource: 'https://www.cnrtl.fr/definition/%C3%A9cheveau',
+    laterUse: 'encore employé (textile)',
+    laterSource: 'https://www.larousse.fr/dictionnaires/college/%C3%A9cheveau/13372',
+  },
+  Émouchet: {
+    firstUse: '1558',
+    firstSource: 'https://usito.usherbrooke.ca/d%C3%A9finitions/%C3%A9mouchet',
+    laterUse: 'encore employé (ornithologie)',
+    laterSource: 'https://www.dictionnaire-academie.fr/article/A9E1096',
+  },
+  Escabelle: {
+    firstUse: '1328',
+    firstSource: 'https://www.cnrtl.fr/etymologie/escabelle',
+    laterUse: 'encore attesté en 1870',
+    laterSource: 'https://www.cnrtl.fr/definition/escabelle',
+  },
+  Falbala: {
+    firstUse: '1692',
+    firstSource: 'https://www.cnrtl.fr/etymologie/falbala',
+    laterUse: 'déjà vieilli en 1874',
+    laterSource: 'https://fr.wikisource.org/wiki/Page:Larousse_dictionnaire_complet_de_la_langue_fran%C3%A7aise,_1874.djvu/269',
+  },
+  Faubert: {
+    firstUse: '1643',
+    firstSource: 'https://www.cnrtl.fr/definition/FAUBERT',
+    laterUse: 'encore attesté en 1948',
+    laterSource: 'https://www.cnrtl.fr/definition/FAUBERT',
+  },
+  Flageolet: {
+    firstUse: 'vers 1230',
+    firstSource: 'https://sanction.usito.usherbrooke.ca/d%C3%A9finitions/flageolet_1',
+    laterUse: 'déjà démodé en 1895',
+    laterSource: 'https://www.cnrtl.fr/definition/flageolet',
+  },
+  Gabare: {
+    firstUse: '1338',
+    firstSource: 'https://www.cnrtl.fr/etymologie/gabare',
+    laterUse: 'encore employé (navigation)',
+    laterSource: 'https://dictionnaire.lerobert.com/definition/gabare',
+  },
+  Galetas: {
+    firstUse: 'vers 1380',
+    firstSource: 'https://www.cnrtl.fr/etymologie/galetas',
+    laterUse: 'encore employé en Suisse',
+    laterSource: 'https://www.dsr.4h-conseil.fr/v2/pages0/E1G0004.html',
+  },
+  Guimbarde: {
+    firstUse: '1739',
+    firstSource: 'https://www.cnrtl.fr/etymologie/guimbarde',
+    laterUse: 'encore employé (musique)',
+    laterSource: 'https://www.dictionnaire-academie.fr/article/A9G1746',
+  },
+  Jaquemart: {
+    firstUse: '1534',
+    firstSource: 'https://www.cnrtl.fr/etymologie/jaquemart',
+    laterUse: 'encore employé (horlogerie)',
+    laterSource: 'https://www.larousse.fr/dictionnaires/francais/jaquemart/44731',
+  },
+  Lardoire: {
+    firstUse: '1389',
+    firstSource: 'https://usito.usherbrooke.ca/d%C3%A9finitions/lardoire',
+    laterUse: 'encore employé (cuisine)',
+    laterSource: 'https://www.dictionnaire-academie.fr/article/A9L0336',
+  },
+  Laye: {
+    firstUse: '1676',
+    firstSource: 'https://www.e-rara.ch/download/pdf/331405.pdf#page=6',
+    laterUse: 'actuel (taille de pierre)',
+    laterSource: 'https://patrimoine.auvergnerhonealpes.fr/dossier/IA69007823',
+  },
+  Margoulette: {
+    firstUse: '1756',
+    firstSource: 'https://www.cnrtl.fr/etymologie/margoulette',
+    laterUse: 'encore attesté en 1897',
+    laterSource: 'https://petitbob.fr/notice/4869',
+  },
+  Nasse: {
+    firstUse: '1194–1197',
+    firstSource: 'https://www.cnrtl.fr/etymologie/nasse',
+    laterUse: 'encore employé (pêche)',
+    laterSource: 'https://www.ofb.gouv.fr/sites/default/files/Fichiers/Actes%20administratifs/livrable%2010%20%202022_diagnostic_p%C3%AAche_CRPMEM_PNMI_20012023.pdf#page=147',
+  },
+  Patène: {
+    firstUse: '1359',
+    firstSource: 'https://www.cnrtl.fr/etymologie/pat%C3%A8ne',
+    laterUse: 'encore employé (liturgie)',
+    laterSource: 'https://liturgie.catholique.fr/lexique/patene/',
+  },
+  Pertuis: {
+    firstUse: 'vers 1185',
+    firstSource: 'https://www.cnrtl.fr/etymologie/pertuis',
+    laterUse: 'encore employé (littoral)',
+    laterSource: 'https://plan-gestion.parc-marin-gironde-pertuis.fr/drupal/sites/default/files/2023-01/CELHYSE_synthese_LRUniversite_PNMEGMP_Jan2023.pdf#page=31',
+  },
+  Quenouille: {
+    firstUse: 'vers 1179',
+    firstSource: 'https://www.cnrtl.fr/etymologie/quenouille',
+    laterUse: 'encore attesté en 1931',
+    laterSource: 'https://www.cnrtl.fr/definition/quenouille',
+  },
+  Rémora: {
+    firstUse: '1562',
+    firstSource: 'https://www.cnrtl.fr/etymologie/r%C3%A9mora',
+    laterUse: 'encore employé (zoologie)',
+    laterSource: 'https://www.larousse.fr/dictionnaires/francais/r%C3%A9mora/68053',
+  },
+  Tarière: {
+    firstUse: 'vers 1100',
+    firstSource: 'https://www.cnrtl.fr/etymologie/tari%C3%A8re',
+    laterUse: 'encore employé (perçage)',
+    laterSource: 'https://www.cnrtl.fr/definition/tari%C3%A8re',
+  },
+  Toron: {
+    firstUse: '1677',
+    firstSource: 'https://usito.usherbrooke.ca/d%C3%A9finitions/toron',
+    laterUse: 'encore employé (cordages)',
+    laterSource: 'https://www.dictionnaire-academie.fr/article/A9T1498',
+  },
+} satisfies Record<(typeof words)[number]['term'], WordHistory>;
