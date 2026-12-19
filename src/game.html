@@ -1,106 +1,172 @@
 <header class="masthead">
   <div class="masthead-inner">
-    <div class="brand">
+    <a class="brand" href="/play" aria-label="Vieux françois, nouvelle partie">
       <span class="brand-mark" aria-hidden="true">V</span>
-      <div>
-        <p class="brand-name">Vieux <em>françois</em></p>
-        <p class="brand-description">Le jeu des mots oubliés</p>
-      </div>
-    </div>
-    <button class="rules-button" type="button" (click)="rules.showModal()">
-      <span class="rules-icon" aria-hidden="true">?</span> Règles
-    </button>
+      <span class="brand-name" aria-hidden="true">Vieux <em>françois</em></span>
+    </a>
+    <nav class="masthead-nav" aria-label="Navigation principale">
+      <a href="/play" aria-label="Jouer" title="Jouer" [attr.aria-current]="isGame ? 'page' : null">
+        <span class="play-icon" aria-hidden="true"></span>
+      </a>
+      <a href="/info" aria-label="Informations" title="Informations" [attr.aria-current]="page === '/info' ? 'page' : null">
+        <span class="info-icon" aria-hidden="true">i</span>
+      </a>
+    </nav>
   </div>
 </header>
 
 <main class="game">
-  <section class="round-status" aria-label="Progression">
-    <div class="status-line">
-      <p class="round-label">
-        @if (currentRound()) {
-          Manche <strong>{{ index() + 1 }}</strong><span class="status-slash"> / {{ rounds().length }}</span>
-        } @else {
-          {{ rounds().length }} manches jouées
+  @if (isGame) {
+    <div class="round-status" aria-label="Progression de la partie">
+      <span>Questions&nbsp;:</span>
+      <ol class="progress-track" aria-label="Questions de la partie">
+        @for (question of questions(); track question.word.term; let step = $index) {
+          <li [class.completed]="step < index()" [attr.aria-current]="step === index() ? 'step' : null">{{ step + 1 }}</li>
         }
-      </p>
-      <p class="score" aria-live="polite" aria-atomic="true">
-        <strong>{{ percentage() }} %</strong> de réussite
-      </p>
+        <li class="progress-result" aria-label="Résultats" [attr.aria-current]="currentQuestion() ? null : 'step'">🎓</li>
+      </ol>
     </div>
-    <progress class="progress-track" [value]="answers().length" [max]="rounds().length" aria-label="Manches jouées"></progress>
-  </section>
 
-  @if (currentRound(); as round) {
-    <section class="word-card" aria-labelledby="round-heading">
-      <h1 class="round-word" id="round-heading" tabindex="-1" aria-describedby="word-grammar">{{ round.word.term }}</h1>
-      <p class="word-grammar" id="word-grammar">{{ round.word.grammar }}</p>
-    </section>
+    @if (currentQuestion(); as question) {
+      <section class="word-card round-card" aria-labelledby="round-heading">
+        <h1 class="round-word" id="round-heading" tabindex="-1" aria-describedby="word-grammar">{{ question.word.term }}</h1>
+        <p class="word-grammar" id="word-grammar">{{ question.word.grammar }}.</p>
+      </section>
 
-    <section class="answers" [attr.aria-labelledby]="selected() === null ? 'question' : 'answer-feedback'">
-      @if (selected() === null) {
-        <h2 class="question" id="question">Quel est le sens de ce mot&nbsp;?</h2>
-      }
-      <div class="choices">
-        @for (choice of round.choices; track choice; let position = $index) {
-          <button type="button" class="choice" (click)="answer(choice)"
-                  [disabled]="selected() !== null"
-                  [class.is-correct]="selected() !== null && choice === round.word.meaning"
-                  [class.is-wrong]="choice === selected() && choice !== round.word.meaning">
-            <span class="choice-letter" aria-hidden="true">{{ position === 0 ? 'A' : 'B' }}</span>
-            <span>{{ choice }}</span>
-            <span class="choice-icon" aria-hidden="true">
-              @if (selected() !== null && choice === round.word.meaning) { ✓ }
-              @else if (choice === selected()) { × }
-              @else if (selected() === null) { <i class="arrow"></i> }
-            </span>
+      <section class="answers" aria-label="Sens du mot">
+        @if (selected() === null) {
+          <p class="question-prompt">Qu'est-ce ?</p>
+        }
+        <div class="choices" [class.answered]="selected() !== null"
+             (pointerenter)="dismissTutorial()" (focusin)="dismissTutorial()">
+          @for (choice of question.choices; track choice) {
+            <button type="button" class="choice" (click)="answer(choice)"
+                    [disabled]="selected() !== null"
+                    [class.is-correct]="selected() !== null && choice === question.word.meaning">
+              <span>{{ choice }}</span>
+              <span class="choice-icon" aria-hidden="true">
+                @if (selected() !== null && choice === question.word.meaning) { ✓ }
+                @else if (choice === selected()) { × }
+                @else if (selected() === null) { <i class="arrow"></i> }
+              </span>
+            </button>
+          }
+          @if (showTutorial()) {
+            <svg class="tutorial-pointer" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 13.5V5a1.75 1.75 0 0 1 3.5 0v6l.75-1a1.75 1.75 0 0 1 3 1l.65-.3a1.75 1.75 0 0 1 2.6 1.5l.5-.1a1.75 1.75 0 0 1 2.25 1.7v2.7c0 3-2.4 5.5-5.5 5.5h-2.2c-1.6 0-3.1-.7-4.1-2l-4-5a1.75 1.75 0 0 1 2.65-2.25L8 13.5Z" />
+            </svg>
+          }
+        </div>
+
+        @if (selected() !== null) {
+          <div class="feedback" [class.feedback-correct]="selected() === question.word.meaning">
+            <div>
+              <h2 class="answer-feedback" id="answer-feedback" tabindex="-1"
+                  [attr.aria-label]="selected() === question.word.meaning ? null : 'Réponse incorrecte. La bonne réponse est ' + question.word.meaning.toLowerCase() + '.'">
+                @if (selected() === question.word.meaning) { Bonne réponse ! }
+                @else { Réponse incorrecte }
+              </h2>
+              <p>{{ question.word.definition }}</p>
+            </div>
+            <canvas class="answer-illustration" width="480" height="320" role="img" [attr.aria-label]="question.word.meaning"></canvas>
+            <p class="word-etymology">{{ question.history.etymology }}</p>
+            <div class="feedback-links">
+              <p class="word-period">
+                <a [href]="question.history.firstSource" target="_blank" rel="noopener noreferrer"
+                   [attr.aria-label]="'Première attestation : ' + question.history.firstUse">{{ question.history.firstUse }}</a>
+                <span aria-hidden="true"> → </span>
+                <a [href]="question.history.laterSource" target="_blank" rel="noopener noreferrer"
+                   [attr.aria-label]="'Usage ultérieur : ' + question.history.laterUse">{{ question.history.laterUse }}</a>
+              </p>
+              <p class="source-links">
+                <a [href]="question.word.source" target="_blank" rel="noopener noreferrer">Définition</a>
+                <a [href]="question.history.etymologySource" target="_blank" rel="noopener noreferrer">Étymologie</a>
+              </p>
+            </div>
+          </div>
+          <button class="primary-button next-button" type="button" [style.--next-delay.ms]="nextDelay" (click)="next()">
+            <span>{{ index() + 1 === questions().length ? 'Voir les résultats' : 'Mot suivant' }}</span>
+            <i class="arrow" aria-hidden="true"></i>
           </button>
         }
-      </div>
-
-      @if (selected() !== null) {
-        <div class="feedback" [class.feedback-correct]="selected() === round.word.meaning">
-          <div>
-            <h2 class="answer-feedback" id="answer-feedback" tabindex="-1"
-                [attr.aria-label]="selected() === round.word.meaning ? null : 'Réponse incorrecte. La bonne réponse est ' + round.word.meaning.toLowerCase() + '.'">
-              @if (selected() === round.word.meaning) { Bonne réponse ! }
-              @else { Réponse incorrecte }
-            </h2>
-            <p>{{ round.word.definition }}</p>
-          </div>
-          <canvas class="answer-illustration" width="480" height="320" role="img" [attr.aria-label]="round.word.meaning"></canvas>
-          <div class="feedback-links">
-            <p class="word-period">
-              <a [href]="round.history.firstSource" target="_blank" rel="noopener noreferrer"
-                 [attr.aria-label]="'Première attestation : ' + round.history.firstUse">{{ round.history.firstUse }}</a>
-              <span aria-hidden="true"> → </span>
-              <a [href]="round.history.laterSource" target="_blank" rel="noopener noreferrer"
-                 [attr.aria-label]="'Usage ultérieur : ' + round.history.laterUse">{{ round.history.laterUse }}</a>
-            </p>
-            <a [href]="round.word.source" target="_blank" rel="noopener noreferrer">Définition <span aria-hidden="true">↗</span></a>
-          </div>
-        </div>
-        <button class="primary-button" type="button" (click)="next()">
-          {{ index() + 1 === rounds().length ? 'Voir mon score' : 'Mot suivant' }} <i class="arrow" aria-hidden="true"></i>
-        </button>
+      </section>
+    } @else {
+      <section class="word-card result" aria-labelledby="round-heading" [attr.data-rating]="rating().name">
+        <h1 class="round-word" id="round-heading" tabindex="-1">Résultats</h1>
+        <p class="result-round">{{ roundNumber() }}{{ roundNumber() === 1 ? 're' : 'e' }} partie</p>
+        <p class="result-description">Réussite cumulée</p>
+        <p class="result-score">{{ percentage() }}<span>&nbsp;%</span></p>
+        <p class="result-message">{{ rating().message }}</p>
+        <button class="primary-button restart-button" type="button" (click)="restart()">Nouvelle partie <span aria-hidden="true">↻</span></button>
+      </section>
+    }
+  } @else if (page === '/info') {
+    <section class="word-card info" aria-labelledby="info-heading">
+      <span class="brand-mark" aria-hidden="true">V</span>
+      <h1 class="brand-name" id="info-heading">Vieux <em>françois</em></h1>
+      <p>Devine le sens de sept mots anciens ou rares par partie.</p>
+      <p>Le jeu affiche la définition, l’étymologie et les repères historiques après chaque réponse. Les années précédées de « vers » sont approximatives.</p>
+      <p class="credit">Tapioca design 2026</p>
+    </section>
+  } @else if (page === '/admin') {
+    <section class="admin-panel" aria-labelledby="admin-heading">
+      <header class="admin-header">
+        <h1 id="admin-heading" tabindex="-1">{{ adminWords() ? 'Mots du quiz' : 'Administration' }}</h1>
+      </header>
+      @if (adminWords(); as entries) {
+        <dl class="admin-words">
+          @for (entry of entries; track entry.term) {
+            <div>
+              <dt>{{ entry.term }}</dt>
+              <dd>{{ entry.definition }}</dd>
+            </div>
+          }
+        </dl>
+      } @else {
+        <form class="admin-form" (submit)="openAdmin($event, password.value)">
+          <label for="admin-password">Mot de passe</label>
+          <input id="admin-password" #password type="password" autocomplete="current-password" required>
+          <button class="primary-button" type="submit" [disabled]="adminLoading()">Accéder à la liste</button>
+          @if (adminError()) { <p role="alert">{{ adminError() }}</p> }
+        </form>
       }
     </section>
   } @else {
-    <section class="word-card result" aria-labelledby="round-heading">
-      <span class="result-ornament" aria-hidden="true">✦</span>
-      <h1 class="round-word" id="round-heading" tabindex="-1">Partie terminée</h1>
-      <p class="result-score">{{ score() }} <span>/</span> {{ rounds().length }}</p>
-      <p class="result-description">{{ score() > 1 ? 'Bonnes réponses' : 'Bonne réponse' }}</p>
-      <button class="primary-button" type="button" (click)="restart()">Rejouer <span aria-hidden="true">↻</span></button>
+    <section class="info">
+      <h1>Page introuvable</h1>
+      <a href="/play">Revenir au jeu</a>
+    </section>
+  }
+
+  @if (page === '/info' || (isGame && !currentQuestion())) {
+    <section class="sharing" aria-labelledby="share-heading">
+      <h2 id="share-heading">Partager</h2>
+      <div class="share-buttons">
+        @for (link of shareLinks(); track link.label) {
+          <a [attr.data-platform]="link.label" [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }}</a>
+        }
+        <button data-platform="Instagram" type="button" (click)="shareOn('Instagram')">Instagram</button>
+        <button data-platform="TikTok" type="button" (click)="shareOn('TikTok')">TikTok</button>
+      </div>
+      @if (sharePlatform(); as platform) {
+        <div class="share-fallback">
+          <p role="status">{{ shareStatus() }}</p>
+          <input type="url" readonly aria-label="Lien du jeu" [value]="shareUrl" (focus)="shareInput.select()" #shareInput>
+          <a [href]="sharePlatformUrl()" target="_blank" rel="noopener noreferrer">Ouvrir {{ platform }}</a>
+        </div>
+      }
     </section>
   }
 </main>
 
-<dialog class="rules-dialog" aria-labelledby="rules-heading" #rules>
-  <form method="dialog">
-    <h2 id="rules-heading">Règles du jeu</h2>
-    <p>Choisissez le sens du mot parmi les deux réponses proposées. L’illustration apparaît après votre choix.</p>
-    <p>Le taux de réussite se calcule sur les manches auxquelles vous avez répondu.</p>
-    <p>Les dates donnent les premiers témoignages écrits et les repères sur la suite de l’usage. « Vers » indique une année approximative. Touchez un repère pour consulter sa source.</p>
-    <button class="primary-button" type="submit" autofocus>À moi de jouer <i class="arrow" aria-hidden="true"></i></button>
-  </form>
-</dialog>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <span class="brand-mark" aria-hidden="true">V</span>
+    @if (isGame) {
+      <p>Question {{ questionNumber() }} / Partie {{ roundNumber() }}</p>
+      <p class="score" aria-live="polite">
+        @if (questionNumber() > 1) { <strong>{{ percentage() }}&nbsp;%</strong> de réussite }
+      </p>
+    }
+  </div>
+</footer>
